@@ -1,16 +1,19 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
-//
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// Ember Banner — my turn-based tactics entry for the River Sarn crossing.
+// Five companions (Knight, Lancer, Archer, Pyromancer and a healer) face the six
+// foes of the Ashen Host on a bounded 13x9 grid split by the river and its stone
+// bridges. Each player phase I move and act with every companion in any order,
+// reading movement and weapon ranges, terrain bonuses from emberwood and high
+// ground, and the combat forecast before committing; then the enemy phase runs
+// fastest-first, so initiative decides who strikes before a wounded unit falls.
+// Defeating the Warden of Ash and his host reclaims the stolen banner; losing
+// all five companions loses it for good. Everything is drawn with canvas paths
+// and scored with synthesised WebAudio — no image or audio files at all.
+// This entrypoint simply hands that finished game in: it copies game/ and the
+// four screenshots (battle, combat, title, victory — 1-battle.jpg is the cover)
+// beside this file into the output directory and writes dossier.json there via
+// the vendored make.fun library, leaving vendor/ itself untouched.
+// Locally: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// To play it: node serve.ts, then open http://localhost:8080.
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
@@ -21,6 +24,10 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Named for the handoff log below, so a local run says whose banner it carries.
+const EMBER_BANNER_HANDOFF = 'Ember Banner (13x9 tactics, 5 companions vs the Ashen Host)';
+const EMBER_BANNER_SHOTS = ['1-battle.jpg', '2-combat.jpg', '3-title.jpg', '4-victory.jpg'];
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
@@ -43,6 +50,7 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  console.log(`Handing in ${EMBER_BANNER_HANDOFF} with screenshots: ${EMBER_BANNER_SHOTS.join(', ')}`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
